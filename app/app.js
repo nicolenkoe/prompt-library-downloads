@@ -75,16 +75,24 @@ const scrollbarsTemplate = {
   "description": "Подгоняет размеры интерфейса под содержимое и включает прокрутку только при переполнении.",
   "body": "По умолчанию показывай всё содержимое без полос прокрутки. Подбирай размеры окон, панелей и полей под содержимое. При добавлении элементов увеличивай окно, если платформа позволяет, и подстраивай компоновку. В браузере сохраняй размер окна, заданный пользователем, и подстраивай содержимое внутри него. Переноси длинный текст и увеличивай высоту редактора по мере ввода.\n\nВключай прокрутку только там, где содержимое перестало помещаться после ручного уменьшения окна, и только по нужной оси. Сохраняй размер, выбранный пользователем, и не растягивай окно автоматически после ручного уменьшения. Как только всё снова помещается, убирай полосы без пустого места под них. Если места на экране изначально недостаточно, разбей содержимое на вкладки или страницы и сохрани доступ ко всем элементам. Показывай подписи и кнопки целиком, сохраняй читаемый размер шрифта и весь текст.\n\nПроверяй обычное и уменьшенное окно, длинные тексты и увеличенный системный масштаб. Применяй это правило на всех новых экранах."
 };
+const mouseControlTemplate = {
+  "id": "mouse-control",
+  "title": "Не забирать мышь",
+  "description": "Оставляет мышь и рабочий стол под управлением пользователя.",
+  "body": "Не управляй моей мышью и курсором без моего явного разрешения на конкретное действие. Не перехватывай управление рабочим столом. Используй командную строку, API и инструменты, которые работают независимо от моей мыши и активного окна. Если действие возможно только через управление моим экраном, сначала объясни, что нужно сделать, и дождись моего разрешения либо оставь это действие мне."
+};
 const templateMigrations = [
   { key: 'prompt-library-github-setup-added', cards: [githubSetup] },
   { key: 'prompt-library-project-templates-added', cards: projectTemplates },
   { key: 'prompt-library-android-test-templates-added', cards: androidTestTemplates },
-  { key: 'prompt-library-scrollbars-added', cards: [scrollbarsTemplate] }
+  { key: 'prompt-library-scrollbars-added', cards: [scrollbarsTemplate] },
+  { key: 'prompt-library-mouse-control-added', cards: [mouseControlTemplate] }
 ];
 const starter = [
   githubSetup,
   ...projectTemplates,
   ...androidTestTemplates,
+  mouseControlTemplate,
   scrollbarsTemplate,
   { id: 'text', title: 'Написать текст', description: 'Готовит письмо, пост или объявление под вашу аудиторию.', body: 'Напиши [письмо / пост / объявление] для [аудитория]. Цель — [желаемый результат]. Используй факты: [факты]. Тон — [тон]. Объём — до [число] слов.' },
   { id: 'compare', title: 'Сравнить варианты', description: 'Сравнивает два варианта по вашим критериям.', body: 'Сравни [вариант А] и [вариант Б] для задачи [цель]. Критерии по приоритету: [критерии]. Сделай короткую таблицу и объясни, когда лучше выбрать каждый вариант.' },
@@ -192,6 +200,7 @@ function render() {
   const matches = prompts.filter(prompt => ([prompt.title, prompt.description ?? '', prompt.body].join('\n')).toLocaleLowerCase('ru').includes(query));
   for (const prompt of matches) {
     const card = document.createElement('article');
+    card.id = 'prompt-' + prompt.id;
     const title = document.createElement('h2');
     const description = document.createElement('p');
     const preview = document.createElement('details');
@@ -214,7 +223,7 @@ function render() {
       })
     );
     card.append(title, description, actions, preview);
-    if (prompt.id === scrollbarsTemplate.id) {
+    if (prompt.id === scrollbarsTemplate.id || prompt.id === mouseControlTemplate.id) {
       reminderSection.hidden = false;
       reminderCards.append(card);
     } else {
