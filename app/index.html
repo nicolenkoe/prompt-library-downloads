@@ -5,14 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#172820">
 <title>Промпты удачные</title>
-<link rel="stylesheet" href="style.css?v=scrollbars">
-<script src="app.js?v=scrollbars" defer></script>
+<link rel="stylesheet" href="style.css?v=test-reminder">
+<script src="app.js?v=test-reminder" defer></script>
 </head>
 <body>
-<header><div class="wrap"><h1>Промпты удачные</h1><p>Личная библиотека промптов</p><button id="check-version" type="button" data-build="5" aria-label="Версия 0.1.4 — проверить обновления">Версия 0.1.4</button></div></header>
+<header><div class="wrap"><h1>Промпты удачные</h1><p>Личная библиотека промптов</p><button id="check-version" type="button" data-build="6" aria-label="Версия 0.1.5 — проверить обновления">Версия 0.1.5</button></div></header>
 <main class="wrap">
 <div class="toolbar"><label for="search">Поиск по библиотеке</label><div class="controls"><input id="search" type="search" placeholder="Название или текст"><button id="add" type="button">Новый промпт</button></div></div>
+<a id="open-reminder" href="#test-reminder">Тестовое напоминание</a>
 <p id="notice" role="status"></p>
+<section id="test-reminder" aria-labelledby="test-reminder-title" hidden>
+<h2 id="test-reminder-title">Тестовое напоминание</h2>
+<div id="reminder-cards"></div>
+</section>
 <section id="library" aria-label="Сохранённые промпты"></section>
 <button id="update-settings" hidden type="button">Обновления</button>
 </main>

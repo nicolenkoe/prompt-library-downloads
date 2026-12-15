@@ -7,6 +7,8 @@ const titleInput = document.querySelector('#title');
 const descriptionInput = document.querySelector('#description');
 const bodyInput = document.querySelector('#body');
 const editorFields = [titleInput, descriptionInput, bodyInput];
+const reminderSection = document.querySelector('#test-reminder');
+const reminderCards = document.querySelector('#reminder-cards');
 const notice = document.querySelector('#notice');
 const githubSetup = {
   id: 'github-setup',
@@ -66,11 +68,12 @@ releaseTemplate.body += '\n\n' + "Любое порученное изменен
 const releaseBodyBeforeVersionCheck = releaseTemplate.body;
 const releaseBodyWithOldCheck = releaseTemplate.body + '\n\n' + "На главном экране показывай текущий номер версии. По нажатию на номер сразу проверяй обновления вручную и показывай результат. При наличии новой версии предложи обновиться. На Android используй тот же механизм проверки и установки, что при автоматической проверке. В браузере проверяй опубликованную версию и предложи перезагрузить страницу.";
 releaseTemplate.body += '\n\n' + "На главном экране показывай текущий номер версии. По нажатию на номер сразу проверяй обновления вручную. Если установлена последняя версия, покажи «У вас самая новая версия приложения». Если доступна более новая версия, покажи её номер и предложи скачать её. На Android используй тот же механизм проверки и установки, что при автоматической проверке. Для веб-приложения предложи обновить страницу, чтобы открыть новую версию.";
+const previousScrollbarsBody = "Во всём проекте показывай полосы прокрутки («лифты») только при реальной необходимости. Подбирай размеры окон, панелей и полей под содержимое. Переноси длинный текст и увеличивай высоту редактора по мере ввода. Подписи и кнопки должны читаться целиком. Когда окно уменьшено или содержимое не помещается на экране, включай прокрутку только в нужной области и по нужной оси. Как только места снова хватает, полоса должна исчезать автоматически. Сохраняй весь текст, удобный размер шрифта и доступ ко всем элементам. Проверяй обычное и уменьшенное окно, длинные тексты и увеличенный системный масштаб. Применяй правило ко всем новым экранам.";
 const scrollbarsTemplate = {
   "id": "scrollbars",
   "title": "Лифты",
   "description": "Подгоняет размеры интерфейса под содержимое и включает прокрутку только при переполнении.",
-  "body": "Во всём проекте показывай полосы прокрутки («лифты») только при реальной необходимости. Подбирай размеры окон, панелей и полей под содержимое. Переноси длинный текст и увеличивай высоту редактора по мере ввода. Подписи и кнопки должны читаться целиком. Когда окно уменьшено или содержимое не помещается на экране, включай прокрутку только в нужной области и по нужной оси. Как только места снова хватает, полоса должна исчезать автоматически. Сохраняй весь текст, удобный размер шрифта и доступ ко всем элементам. Проверяй обычное и уменьшенное окно, длинные тексты и увеличенный системный масштаб. Применяй правило ко всем новым экранам."
+  "body": "По умолчанию показывай всё содержимое без полос прокрутки. Подбирай размеры окон, панелей и полей под содержимое. При добавлении элементов увеличивай окно, если платформа позволяет, и подстраивай компоновку. В браузере сохраняй размер окна, заданный пользователем, и подстраивай содержимое внутри него. Переноси длинный текст и увеличивай высоту редактора по мере ввода.\n\nВключай прокрутку только там, где содержимое перестало помещаться после ручного уменьшения окна, и только по нужной оси. Сохраняй размер, выбранный пользователем, и не растягивай окно автоматически после ручного уменьшения. Как только всё снова помещается, убирай полосы без пустого места под них. Если места на экране изначально недостаточно, разбей содержимое на вкладки или страницы и сохрани доступ ко всем элементам. Показывай подписи и кнопки целиком, сохраняй читаемый размер шрифта и весь текст.\n\nПроверяй обычное и уменьшенное окно, длинные тексты и увеличенный системный масштаб. Применяй это правило на всех новых экранах."
 };
 const templateMigrations = [
   { key: 'prompt-library-github-setup-added', cards: [githubSetup] },
@@ -110,6 +113,14 @@ try {
     const title = previous.title === 'Разработка и выпуск приложений через GitHub'
       ? releaseTemplate.title : previous.title;
     updated[releaseIndex] = { ...previous, title, body: releaseTemplate.body };
+    localStorage.setItem(key, JSON.stringify(updated));
+    prompts = updated;
+  }
+  const scrollbarsIndex = prompts.findIndex(prompt =>
+    prompt.id === scrollbarsTemplate.id && prompt.body === previousScrollbarsBody);
+  if (saved !== null && scrollbarsIndex !== -1) {
+    const updated = [...prompts];
+    updated[scrollbarsIndex] = { ...updated[scrollbarsIndex], body: scrollbarsTemplate.body };
     localStorage.setItem(key, JSON.stringify(updated));
     prompts = updated;
   }
@@ -175,6 +186,8 @@ function button(label, action) {
 
 function render() {
   library.replaceChildren();
+  reminderCards.replaceChildren();
+  reminderSection.hidden = true;
   const query = search.value.trim().toLocaleLowerCase('ru');
   const matches = prompts.filter(prompt => ([prompt.title, prompt.description ?? '', prompt.body].join('\n')).toLocaleLowerCase('ru').includes(query));
   for (const prompt of matches) {
@@ -201,7 +214,12 @@ function render() {
       })
     );
     card.append(title, description, actions, preview);
-    library.append(card);
+    if (prompt.id === scrollbarsTemplate.id) {
+      reminderSection.hidden = false;
+      reminderCards.append(card);
+    } else {
+      library.append(card);
+    }
   }
   if (!matches.length) library.textContent = query ? 'Ничего не найдено.' : 'Добавьте первый промпт.';
 }
@@ -261,4 +279,9 @@ versionButton.addEventListener('click', async () => {
   } finally {
     versionButton.disabled = false;
   }
+});
+
+document.querySelector('#open-reminder').addEventListener('click', () => {
+  search.value = '';
+  render();
 });

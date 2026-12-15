@@ -33,3 +33,7 @@ form .actions { justify-content: flex-end; margin-top: .8rem; }
 article details { margin-top: .85rem; }
 summary { cursor: pointer; }
 article .actions button:first-child { background: #285741; color: white; }
+
+#open-reminder { display: inline-block; margin-top: .75rem; }
+#test-reminder { margin-block: 0 1.25rem; }
+#test-reminder-title { margin-bottom: .65rem; }
