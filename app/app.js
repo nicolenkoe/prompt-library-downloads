@@ -6,6 +6,7 @@ const form = document.querySelector('#form');
 const titleInput = document.querySelector('#title');
 const descriptionInput = document.querySelector('#description');
 const bodyInput = document.querySelector('#body');
+const editorFields = [titleInput, descriptionInput, bodyInput];
 const notice = document.querySelector('#notice');
 const githubSetup = {
   id: 'github-setup',
@@ -65,15 +66,23 @@ releaseTemplate.body += '\n\n' + "Любое порученное изменен
 const releaseBodyBeforeVersionCheck = releaseTemplate.body;
 const releaseBodyWithOldCheck = releaseTemplate.body + '\n\n' + "На главном экране показывай текущий номер версии. По нажатию на номер сразу проверяй обновления вручную и показывай результат. При наличии новой версии предложи обновиться. На Android используй тот же механизм проверки и установки, что при автоматической проверке. В браузере проверяй опубликованную версию и предложи перезагрузить страницу.";
 releaseTemplate.body += '\n\n' + "На главном экране показывай текущий номер версии. По нажатию на номер сразу проверяй обновления вручную. Если установлена последняя версия, покажи «У вас самая новая версия приложения». Если доступна более новая версия, покажи её номер и предложи скачать её. На Android используй тот же механизм проверки и установки, что при автоматической проверке. Для веб-приложения предложи обновить страницу, чтобы открыть новую версию.";
+const scrollbarsTemplate = {
+  "id": "scrollbars",
+  "title": "Лифты",
+  "description": "Подгоняет размеры интерфейса под содержимое и включает прокрутку только при переполнении.",
+  "body": "Во всём проекте показывай полосы прокрутки («лифты») только при реальной необходимости. Подбирай размеры окон, панелей и полей под содержимое. Переноси длинный текст и увеличивай высоту редактора по мере ввода. Подписи и кнопки должны читаться целиком. Когда окно уменьшено или содержимое не помещается на экране, включай прокрутку только в нужной области и по нужной оси. Как только места снова хватает, полоса должна исчезать автоматически. Сохраняй весь текст, удобный размер шрифта и доступ ко всем элементам. Проверяй обычное и уменьшенное окно, длинные тексты и увеличенный системный масштаб. Применяй правило ко всем новым экранам."
+};
 const templateMigrations = [
   { key: 'prompt-library-github-setup-added', cards: [githubSetup] },
   { key: 'prompt-library-project-templates-added', cards: projectTemplates },
-  { key: 'prompt-library-android-test-templates-added', cards: androidTestTemplates }
+  { key: 'prompt-library-android-test-templates-added', cards: androidTestTemplates },
+  { key: 'prompt-library-scrollbars-added', cards: [scrollbarsTemplate] }
 ];
 const starter = [
   githubSetup,
   ...projectTemplates,
   ...androidTestTemplates,
+  scrollbarsTemplate,
   { id: 'text', title: 'Написать текст', description: 'Готовит письмо, пост или объявление под вашу аудиторию.', body: 'Напиши [письмо / пост / объявление] для [аудитория]. Цель — [желаемый результат]. Используй факты: [факты]. Тон — [тон]. Объём — до [число] слов.' },
   { id: 'compare', title: 'Сравнить варианты', description: 'Сравнивает два варианта по вашим критериям.', body: 'Сравни [вариант А] и [вариант Б] для задачи [цель]. Критерии по приоритету: [критерии]. Сделай короткую таблицу и объясни, когда лучше выбрать каждый вариант.' },
   { id: 'learn', title: 'Изучить тему', description: 'Объясняет тему на примере и предлагает упражнение.', body: 'Объясни [тему] человеку, который уже знает [что я знаю]. Начни с простого примера. Покажи, как применить это к [задача]. В конце дай одно упражнение и дождись моего ответа.' }
@@ -120,6 +129,21 @@ function save(next) {
   return true;
 }
 
+function resizeField(field) {
+  field.style.height = 'auto';
+  const borderHeight = field.offsetHeight - field.clientHeight;
+  field.style.height = (field.scrollHeight + borderHeight) + 'px';
+}
+
+function resizeEditor() {
+  if (editor.open) editorFields.forEach(resizeField);
+}
+
+for (const field of editorFields) {
+  field.addEventListener('input', () => resizeField(field));
+}
+window.addEventListener('resize', resizeEditor);
+
 function openEditor(prompt) {
   editedId = prompt?.id;
   titleInput.value = prompt?.title ?? '';
@@ -127,6 +151,7 @@ function openEditor(prompt) {
   bodyInput.value = prompt?.body ?? '';
   document.querySelector('#editor-title').textContent = prompt ? 'Редактировать промпт' : 'Новый промпт';
   editor.showModal();
+  resizeEditor();
   titleInput.focus();
 }
 
